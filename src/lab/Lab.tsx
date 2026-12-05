@@ -5,16 +5,44 @@ import { CHAPTERS, NOTE_TOTAL } from './knowledge.ts';
 
 /* ── 卡片外壳：编号 + 标题 + 用到的 hook 标签 ── */
 function Card({ title, en, children, grow }: {
-  title: string; en: string;
+  title: string; en: ReactNode;
   children: ReactNode; grow?: boolean;
 }) {
   return (
     <section className={`lab-card${grow ? ' grow' : ''}`}>
       <header className="lab-card-head">
-        <h3>{title}<em>{en}</em></h3>
+        <h3>{title}{en}</h3>
       </header>
       <div className="lab-card-body">{children}</div>
     </section>
+  );
+}
+
+/* ── 在线状态：轮询 /api/agent/status，绿=在线，红=离线 ── */
+function AiStatus() {
+  const [state, setState] = useState<'checking' | 'online' | 'offline'>('checking');
+
+  useEffect(() => {
+    let alive = true;
+    const check = async () => {
+      try {
+        const res = await fetch('/api/agent/status', { cache: 'no-store' });
+        const data = (await res.json()) as { enabled?: boolean; ready?: boolean };
+        if (alive) setState(data.enabled && data.ready ? 'online' : 'offline');
+      } catch {
+        if (alive) setState('offline');
+      }
+    };
+    void check();
+    const timer = setInterval(check, 60_000);
+    return () => { alive = false; clearInterval(timer); };
+  }, []);
+
+  const label = state === 'online' ? '在线' : state === 'offline' ? '离线' : '检测中';
+  return (
+    <em className={`tm-status ${state}`} title={state === 'online' ? '问答服务可用' : '问答服务不可用'}>
+      <i aria-hidden="true" />{label}
+    </em>
   );
 }
 
@@ -209,7 +237,7 @@ function Terminal() {
         onClick={() => document.getElementById('lab-cmd')?.focus()}
       >
       <header className="tm-xhead">
-        <h3>AI_Lab<em>TERMINAL</em></h3>
+        <h3>AI_Lab<AiStatus /></h3>
       </header>
       <div className="tm-head">
         <AsciiMark rows={ASCII} />
@@ -343,7 +371,7 @@ export default function Lab() {
       <div className="lab-left">
         <Card
           title="AI_Lab"
-          en="TERMINAL"
+          en={<AiStatus />}
           grow
         >
           <Terminal />

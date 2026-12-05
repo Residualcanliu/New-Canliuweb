@@ -30,6 +30,14 @@ export function agentRoutes(app: FastifyInstance, db: DB, cfg: Cfg): void {
   ensureSettings(db);
   ensureBanTable(db);
 
+  app.get('/api/agent/status', async (_req, reply) => {
+    reply.header('cache-control', 'no-store');
+    return {
+      enabled: isAgentEnabled(db),
+      ready: Boolean(cfg.agent.deepseekKey && cfg.agent.embedKey)
+    };
+  });
+
   app.post('/api/agent', {
     config: { rateLimit: { max: 5, timeWindow: '1 minute' } }
   }, async (req, reply) => {

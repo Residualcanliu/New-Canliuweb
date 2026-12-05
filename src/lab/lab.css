@@ -142,3 +142,12 @@
 .tm.is-expanded .tm-banner{font-size:clamp(10px,.9vw,13px)}
 .tm.is-expanded{--ink:#22282b;--mono:'Cascadia Mono',Consolas,'Courier New',monospace;--cobalt:#2b4bd8;position:fixed;left:12.5vw;top:12.5vh;width:75vw;height:75vh;z-index:60;border:1px solid #2b4bd833;box-shadow:0 30px 80px rgba(20,30,40,.18);animation:tmZoom .26s ease-out}
 @keyframes tmZoom{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+
+/* 在线状态 */
+.tm-status{display:inline-flex;align-items:center;gap:5px;font:8px var(--mono);letter-spacing:1.2px;font-style:normal;color:#9aa3a6;transition:color .3s}
+.tm-status i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.tm-status.online{color:#1f8a4c}
+.tm-status.offline{color:#a1403a}
+.tm-status.checking{color:#9aa3a6}
+.tm.is-expanded .tm-status{font-size:11px;letter-spacing:2px;gap:6px}
+.tm.is-expanded .tm-status i{width:7px;height:7px}
