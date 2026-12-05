@@ -36,7 +36,7 @@ export const cfg = {
     embedModel: process.env.EMBED_MODEL ?? '@cf/baai/bge-m3',
     dailyPerIp: Number(process.env.AGENT_DAILY_PER_IP ?? 20),
     dailyTotal: Number(process.env.AGENT_DAILY_TOTAL ?? 300),
-    minScore: Number(process.env.AGENT_MIN_SCORE ?? 0.4),
+    minScore: Number(process.env.AGENT_MIN_SCORE ?? 0.55),
     maxTokens: Number(process.env.AGENT_MAX_TOKENS ?? 800)
   }
 };

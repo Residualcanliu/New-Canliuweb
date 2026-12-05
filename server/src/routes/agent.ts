@@ -20,8 +20,8 @@ const MAX_QUESTION = 500;
 const IDENTITY = /(你是谁|你叫什么|自我介绍|介绍一下你自己|小留)/;
 
 function fallbackText(): string {
-  const docs = [...new Set(agentStore.chunks.map((c) => c.title.split('：')[0]))].slice(0, 4).join('、');
-  return `站内资料没有直接写到这个。我主要能聊 ${docs} 这几块，换个问法试试？`;
+  const docs = [...new Set(agentStore.chunks.map((c) => c.title.split('：')[0]))];
+  return `站内资料没有直接写到这个。我主要能聊 ${docs.slice(0, 3).join('、')}，以及站内学习笔记和站点规则，换个问法试试？`;
 }
 
 export function agentRoutes(app: FastifyInstance, db: DB, cfg: Cfg): void {
