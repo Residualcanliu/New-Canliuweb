@@ -1,43 +1,38 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { profile as P, works } from '../site/profile.ts';
 import { CHAPTERS, NOTE_TOTAL } from './knowledge.ts';
 
 /* ── 卡片外壳：编号 + 标题 + 用到的 hook 标签 ── */
-function Card({ code, title, en, hooks, children, grow }: {
-  code: string; title: string; en: string; hooks: string[];
+function Card({ title, en, children, grow }: {
+  title: string; en: string;
   children: ReactNode; grow?: boolean;
 }) {
   return (
     <section className={`lab-card${grow ? ' grow' : ''}`}>
       <header className="lab-card-head">
-        <span className="lab-code">{code}</span>
         <h3>{title}<em>{en}</em></h3>
-        <span className="lab-react">REACT</span>
       </header>
       <div className="lab-card-body">{children}</div>
-      <footer className="lab-card-foot">
-        <span className="lab-hooks">{hooks.map(h => <i key={h}>{h}</i>)}</span>
-        <span className="lab-src">src/lab/</span>
-      </footer>
     </section>
   );
 }
 
 /* ── 终端：useState / useRef / useEffect ── */
-type Line = { k: 'sys' | 'menu' | 'in' | 'out'; t: string };
+type Line = { k: 'sys' | 'menu' | 'in' | 'out' | 'src'; t: string; id?: string; sources?: { no: number; label: string }[] };
 
 
 
 const ASCII = [
-  ' ███   ██   █  █  █     ████  █  █',
-  '█     █  █  ██ █  █      ██   █  █',
-  '█     ████  █ ██  █      ██   █  █',
-  '█     █  █  █  █  █      ██   █  █',
-  ' ███  █  █  █  █  ████  ████   ██ '
+  '█   █   ███   ████     ██   █████                 ███   █████',
+  '██ ██  █   █  █   █   ███   █                    █   █    █  ',
+  '█ █ █  █████  ████     ██   ████                 █████    █  ',
+  '█   █  █   █  █        ██   █                    █   █    █  ',
+  '█   █  █   █  █       ████  █████                █   █  █████'
 ];
 
 function AsciiMark({ rows }: { rows: string[] }) {
-  return <pre className="tm-banner" role="img" aria-label="CANLIU">{rows.join(String.fromCharCode(10))}</pre>;
+  return <pre className="tm-banner" role="img" aria-label="XIAOLIU AI">{rows.join(String.fromCharCode(10))}</pre>;
 }
 
 /* 致谢名单：名字按显示宽度补空格（中文算 2 格），等宽字体下才对得齐 */
@@ -69,16 +64,89 @@ function Terminal() {
     { k: 'menu', t: 'about     关于我' },
     { k: 'menu', t: 'credits   致谢名单' },
     { k: 'menu', t: 'date      当前时间' },
+    { k: 'menu', t: '/ask 问题  站内问答，检索笔记与项目文档' },
     { k: 'menu', t: 'clear     清屏' },
     { k: 'sys', t: `GCH LAB · 2026 · 已载入 ${works.length} 个项目 / ${NOTE_TOTAL} 条笔记` }
   ]);
   const [val, setVal] = useState('');
+  const [expanded, setExpanded] = useState(false);
   const log = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = log.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [lines]);
+  }, [lines, expanded]);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setExpanded(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [expanded]);
+
+  const ask = async (q: string): Promise<void> => {
+    const id = `ask-${Date.now()}`;
+    setLines(v => [...v, { k: 'in', t: `/ask ${q}` }, { k: 'out', t: '…', id }]);
+
+    let text = '';
+    let sources: { no: number; label: string }[] = [];
+    const paint = (t: string) => setLines(v => v.map(l => (l.id === id ? { ...l, t } : l)));
+
+    try {
+      const res = await fetch('/api/agent', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'text/event-stream' },
+        body: JSON.stringify({ messages: [{ role: 'user', content: q }] })
+      });
+
+      if (!res.ok) {
+        const j = (await res.json().catch(() => ({}))) as { error?: string };
+        paint(`失败（${res.status}）：${j.error ?? '未知错误'}`);
+        return;
+      }
+      if (!res.body) {
+        paint('当前浏览器不支持流式读取');
+        return;
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+
+        let cut: number;
+        while ((cut = buf.indexOf('\n\n')) >= 0) {
+          const block = buf.slice(0, cut);
+          buf = buf.slice(cut + 2);
+          const ev = block.match(/^event: (.+)$/m)?.[1];
+          const dataLine = block.match(/^data: (.+)$/m)?.[1];
+          if (!ev || !dataLine) continue;
+
+          const data = JSON.parse(dataLine) as {
+            text?: string; error?: string; sources?: { no: number; heading: string }[]; score?: number;
+          };
+          if (ev === 'meta') {
+            sources = (data.sources ?? []).map(s => ({ no: s.no, label: s.heading.split(' > ').slice(-1)[0] }));
+          } else if (ev === 'delta' && data.text) {
+            text += data.text;
+            paint(text);
+          } else if (ev === 'error') {
+            text += `${text ? '\n' : ''}（${data.error ?? '生成失败'}）`;
+            paint(text);
+          }
+        }
+      }
+
+      if (text.trim() === '') paint('（没有返回内容）');
+      if (sources.length) setLines(v => [...v, { k: 'src', t: '', sources }]);
+    } catch {
+      paint('网络错误，稍后再试');
+    }
+  };
 
   const run = (raw: string) => {
     const cmd = raw.trim();
@@ -88,7 +156,7 @@ function Terminal() {
     let out = '';
     switch (head.toLowerCase()) {
       case 'help':
-        out = 'help · about · works · contact · credits · whoami · date · sudo · clear';
+        out = 'help · about · works · contact · credits · whoami · date · /ask 问题 · clear';
         break;
       case 'about':
         out = P.bio;
@@ -105,6 +173,15 @@ function Terminal() {
       case 'date':
         out = new Date().toLocaleString('zh-CN');
         break;
+      case 'ask':
+      case '/ask':
+        if (!arg) {
+          out = '用法：/ask 你的问题，例如 /ask ComfyPortal 的队列是怎么设计的';
+          break;
+        }
+        void ask(arg);
+        setVal('');
+        return;
       case 'credits':
       case 'thanks':
         setLines(v => [...v, { k: 'in', t: cmd }, ...creditsLines()]);
@@ -124,13 +201,30 @@ function Terminal() {
     setVal('');
   };
 
-  return (
-    <div className="tm" onClick={() => document.getElementById('lab-cmd')?.focus()}>
+  const view = (
+    <>
+      {expanded && <div className="tm-veil" onClick={() => setExpanded(false)} />}
+      <div
+        className={`tm${expanded ? ' is-expanded' : ''}`}
+        onClick={() => document.getElementById('lab-cmd')?.focus()}
+      >
+      <header className="tm-xhead">
+        <h3>AI_Lab<em>TERMINAL</em></h3>
+      </header>
       <div className="tm-head">
         <AsciiMark rows={ASCII} />
       </div>
       <div className="tm-log" ref={log}>
-        {lines.map((l, i) => (
+        {lines.map((l, i) => l.k === 'src' ? (
+          <details key={i} className="tm-src">
+            <summary>来源 · {(l.sources ?? []).length} 条</summary>
+            <div className="tm-src-list">
+              {(l.sources ?? []).map(s => (
+                <span key={s.no}>[#{s.no}] {s.label}</span>
+              ))}
+            </div>
+          </details>
+        ) : (
           <p key={i} className={`tm-line ${l.k}`}>
             <span className="tm-mark">{l.k === 'in' ? '›' : l.k === 'sys' ? '·' : ' '}</span>
             <span>{l.t}</span>
@@ -141,6 +235,14 @@ function Terminal() {
         {['help', 'works', 'contact', 'credits', 'clear'].map(c => (
           <button key={c} type="button" onClick={() => run(c)}>{c}</button>
         ))}
+        <button
+          type="button"
+          className="tm-expand"
+          onClick={e => { e.stopPropagation(); setExpanded(v => !v); }}
+          aria-label={expanded ? '收起终端' : '放大终端'}
+        >
+          {expanded ? '✕ 收起' : '⤢ 展开'}
+        </button>
       </div>
       <form className="tm-prompt" onSubmit={e => { e.preventDefault(); run(val); }}>
         <span>›</span>
@@ -151,12 +253,14 @@ function Terminal() {
           spellCheck={false}
           autoComplete="off"
           aria-label="终端命令输入"
-          placeholder="help"
+          placeholder="help 或 /ask 你的问题"
         />
-        <i className="tm-caret" aria-hidden="true" />
       </form>
-    </div>
+      </div>
+    </>
   );
+
+  return expanded ? createPortal(view, document.body) : view;
 }
 
 /* ── 右侧：个人学习笔记（手风琴 + 分类 + 搜索） ── */
@@ -237,12 +341,9 @@ export default function Lab() {
   return (
     <div className="lab">
       <div className="lab-left">
-        <div className="lab-col-head"><span>LAB / 01</span><b>组件实验台</b><i>1 COMPONENT</i></div>
         <Card
-          code="REACT · 01"
-          title="终端"
+          title="AI_Lab"
           en="TERMINAL"
-          hooks={['useState', 'useRef', 'useEffect']}
           grow
         >
           <Terminal />
