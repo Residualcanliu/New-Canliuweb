@@ -5,6 +5,8 @@ import type { Cfg } from '../config.ts';
 import {
   SESSION_COOKIE, createSession, destroySession, readSession, hashPassword, verifyPassword, type SessionInfo
 } from '../auth.ts';
+import { isAgentEnabled, setAgentEnabled } from '../agent/settings.ts';
+import { addBan, listBans, removeBan } from '../agent/ban.ts';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -172,7 +174,7 @@ export function adminRoutes(app: FastifyInstance, db: DB, cfg: Cfg): void {
     }
 
     const rows = db.prepare(`SELECT * FROM agent_logs WHERE ${where} ORDER BY ts DESC LIMIT 200`).all(...params) as {
-      id: number; ts: number; ip_mask: string; question: string; answer: string; sources: string;
+      id: number; ts: number; ip_hash: string; ip_mask: string; question: string; answer: string; sources: string;
       tokens_in: number; tokens_out: number; ms: number; ok: number; error: string;
     }[];
     const stat = db.prepare(`
@@ -189,8 +191,30 @@ export function adminRoutes(app: FastifyInstance, db: DB, cfg: Cfg): void {
       day,
       ok,
       kw,
+      enabled: isAgentEnabled(db),
+      bans: listBans(db),
       stat: { n: stat.n, tokens: stat.tokens, ms: Math.round(stat.ms) }
     });
+  });
+
+  app.post('/admin/agent/toggle', async (req, reply) => {
+    const body = (req.body ?? {}) as { enabled?: string };
+    setAgentEnabled(db, body.enabled === '1');
+    return reply.redirect('/admin/agent');
+  });
+
+  app.post('/admin/agent/ban', async (req, reply) => {
+    const body = (req.body ?? {}) as { ip_hash?: string; ip_mask?: string; hours?: string; reason?: string };
+    const hash = String(body.ip_hash ?? '');
+    if (!/^[a-f0-9]{8,64}$/.test(hash)) return reply.code(400).type('text/plain').send('bad ip hash');
+    addBan(db, hash, String(body.ip_mask ?? ''), Number(body.hours ?? 168), String(body.reason ?? ''));
+    return reply.redirect('/admin/agent');
+  });
+
+  app.post('/admin/agent/unban', async (req, reply) => {
+    const body = (req.body ?? {}) as { ip_hash?: string };
+    removeBan(db, String(body.ip_hash ?? ''));
+    return reply.redirect('/admin/agent');
   });
 
   app.get('/admin/messages', async (req, reply) => {

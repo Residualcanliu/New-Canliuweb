@@ -1,6 +1,39 @@
 <%- include('partials/head', { title: '问答日志', session }) %>
 <h1>问答日志</h1>
 
+<div class="filters" style="align-items:center">
+  <span class="muted">问答功能</span>
+  <b class="<%= enabled ? 'ok' : 'no' %>" style="border:1px solid;padding:1px 8px;font-size:12px"><%= enabled ? '开启中' : '已关闭' %></b>
+  <form class="inline" method="post" action="/admin/agent/toggle">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="hidden" name="enabled" value="<%= enabled ? '0' : '1' %>">
+    <button class="btn" type="submit"><%= enabled ? '关闭问答' : '开启问答' %></button>
+  </form>
+</div>
+
+<% if (bans.length) { %>
+<h2>已封禁的地址</h2>
+<table>
+  <thead><tr><th style="width:110px">IP</th><th>原因</th><th style="width:150px">到期</th><th style="width:70px">操作</th></tr></thead>
+  <tbody>
+  <% bans.forEach(b => { %>
+    <tr>
+      <td class="muted"><%= b.ip_mask || b.ip_hash.slice(0, 10) %></td>
+      <td class="muted"><%= b.reason || '—' %></td>
+      <td class="muted"><%= new Date(b.expires_at).toLocaleString('zh-CN', { hour12: false }) %></td>
+      <td>
+        <form class="inline" method="post" action="/admin/agent/unban">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <input type="hidden" name="ip_hash" value="<%= b.ip_hash %>">
+          <button class="btn" type="submit">解封</button>
+        </form>
+      </td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<% } %>
+
 <form class="filters" method="get" action="/admin/agent">
   <input type="date" name="day" value="<%= day %>" style="width:150px">
   <select name="ok" style="width:110px">
@@ -26,11 +59,12 @@
       <th style="width:88px">tokens</th>
       <th style="width:70px">耗时</th>
       <th style="width:64px">状态</th>
+      <th style="width:84px">操作</th>
     </tr>
   </thead>
   <tbody>
   <% if (!rows.length) { %>
-    <tr><td colspan="6" class="muted">这一天没有记录。</td></tr>
+    <tr><td colspan="7" class="muted">这一天没有记录。</td></tr>
   <% } %>
   <% rows.forEach(r => { %>
     <tr>
@@ -38,7 +72,7 @@
       <td class="muted"><%= r.ip_mask %></td>
       <td>
         <details>
-          <summary><%= r.question.length > 48 ? r.question.slice(0, 48) + '…' : r.question %></summary>
+          <summary><%= r.question.length > 42 ? r.question.slice(0, 42) + '…' : r.question %></summary>
           <div style="margin:8px 0 4px" class="muted">问题</div>
           <div style="white-space:pre-wrap"><%= r.question %></div>
           <div style="margin:10px 0 4px" class="muted">回答</div>
@@ -54,6 +88,15 @@
       <td class="muted"><%= r.tokens_in %> / <%= r.tokens_out %></td>
       <td class="muted"><%= r.ms %> ms</td>
       <td><span class="<%= r.ok ? 'ok' : 'no' %>" style="border:1px solid;padding:1px 6px;font-size:11px"><%= r.ok ? '成功' : '失败' %></span></td>
+      <td>
+        <form class="inline" method="post" action="/admin/agent/ban">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <input type="hidden" name="ip_hash" value="<%= r.ip_hash %>">
+          <input type="hidden" name="ip_mask" value="<%= r.ip_mask %>">
+          <input type="hidden" name="hours" value="168">
+          <button class="btn" type="submit" style="white-space:nowrap;padding:3px 6px;font-size:11px">封禁</button>
+        </form>
+      </td>
     </tr>
   <% }) %>
   </tbody>

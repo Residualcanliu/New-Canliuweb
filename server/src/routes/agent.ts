@@ -6,6 +6,8 @@ import { buildPrompt, streamDeepSeek } from '../agent/llm.ts';
 import { addTokens, ensureUsageTable, hashIp, takeQuota } from '../agent/guard.ts';
 import { agentStore } from '../agent/store.ts';
 import { ensureLogTable, logAgent, maskIp } from '../agent/log.ts';
+import { ensureSettings, isAgentEnabled } from '../agent/settings.ts';
+import { ensureBanTable, isBanned } from '../agent/ban.ts';
 
 /* 站内问答：限流 → 额度 → 检索 → 流式生成（SSE）
    安全：密钥只在服务端；单 IP 与全局每日额度；命中分过低直接给兜底话术，不调模型。 */
@@ -25,10 +27,15 @@ function fallbackText(): string {
 export function agentRoutes(app: FastifyInstance, db: DB, cfg: Cfg): void {
   ensureUsageTable(db);
   ensureLogTable(db);
+  ensureSettings(db);
+  ensureBanTable(db);
 
   app.post('/api/agent', {
     config: { rateLimit: { max: 5, timeWindow: '1 minute' } }
   }, async (req, reply) => {
+    if (!isAgentEnabled(db)) {
+      return reply.code(503).send({ error: '问答功能暂时关闭' });
+    }
     if (!cfg.agent.deepseekKey || !cfg.agent.embedKey) {
       return reply.code(503).send({ error: '问答服务尚未配置' });
     }
@@ -44,6 +51,11 @@ export function agentRoutes(app: FastifyInstance, db: DB, cfg: Cfg): void {
     const ip = (req.ip ?? '').replace(/^::ffff:/, '');
     const ipHash = hashIp(ip, cfg.hashSalt);
     const ipMask = maskIp(ip);
+
+    if (isBanned(db, ipHash)) {
+      logAgent(db, { ipHash, ipMask, question, ms: Date.now() - t0, ok: false, error: 'banned' });
+      return reply.code(403).send({ error: '该地址暂时无法使用问答' });
+    }
 
     const quota = takeQuota(db, cfg, ipHash);
     if (!quota.ok) {
