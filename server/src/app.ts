@@ -10,6 +10,7 @@ import { cfg as defaultCfg, type Cfg } from './config.ts';
 import type { DB } from './db.ts';
 import { publicRoutes } from './routes/public.ts';
 import { adminRoutes } from './routes/admin.ts';
+import { agentRoutes } from './routes/agent.ts';
 
 const viewsRoot = fileURLToPath(new URL('./views', import.meta.url));
 
@@ -50,6 +51,7 @@ export async function buildApp(db: DB, cfg: Cfg = defaultCfg): Promise<FastifyIn
 
   publicRoutes(app, db, cfg);
   adminRoutes(app, db, cfg);
+  agentRoutes(app, db, cfg);
 
   app.setNotFoundHandler((req, reply) => {
     if (req.url.startsWith('/api/')) return reply.code(404).send({ error: 'not found' });

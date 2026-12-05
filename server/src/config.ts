@@ -16,7 +16,21 @@ export const cfg = {
   sessionTtlMs: Number(process.env.SESSION_TTL_HOURS ?? 12) * 3600_000,
   trustProxy: bool(process.env.TRUST_PROXY, true),
   hashSalt: process.env.HASH_SALT ?? 'dev-salt-change-me',
-  isProd: process.env.NODE_ENV === 'production'
+  isProd: process.env.NODE_ENV === 'production',
+
+  /* Agent：密钥只从环境变量读，代码里不出现任何默认 key */
+  agent: {
+    deepseekKey: process.env.DEEPSEEK_API_KEY ?? '',
+    deepseekBase: (process.env.DEEPSEEK_BASE_URL ?? 'https://api.deepseek.com').replace(/\/+$/, ''),
+    deepseekModel: process.env.DEEPSEEK_MODEL ?? 'deepseek-chat',
+    embedBase: (process.env.EMBED_BASE_URL ?? '').replace(/\/+$/, ''),
+    embedKey: process.env.EMBED_API_KEY ?? '',
+    embedModel: process.env.EMBED_MODEL ?? '@cf/baai/bge-m3',
+    dailyPerIp: Number(process.env.AGENT_DAILY_PER_IP ?? 20),
+    dailyTotal: Number(process.env.AGENT_DAILY_TOTAL ?? 300),
+    minScore: Number(process.env.AGENT_MIN_SCORE ?? 0.4),
+    maxTokens: Number(process.env.AGENT_MAX_TOKENS ?? 800)
+  }
 };
 
 export type Cfg = typeof cfg;
