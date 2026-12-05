@@ -152,6 +152,47 @@ export function adminRoutes(app: FastifyInstance, db: DB, cfg: Cfg): void {
     });
   });
 
+  app.get('/admin/agent', async (req, reply) => {
+    const q = (req.query ?? {}) as { day?: string; ok?: string; kw?: string };
+    const today = new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(q.day ?? '') ? q.day! : today;
+    const ok = q.ok === 'ok' || q.ok === 'fail' ? q.ok : 'all';
+    const kw = String(q.kw ?? '').trim().slice(0, 40);
+
+    const start = Date.parse(`${day}T00:00:00+08:00`);
+    const end = start + 86400_000;
+
+    let where = 'ts >= ? AND ts < ?';
+    const params: unknown[] = [start, end];
+    if (ok === 'ok') where += ' AND ok = 1';
+    if (ok === 'fail') where += ' AND ok = 0';
+    if (kw) {
+      where += ' AND (question LIKE ? OR answer LIKE ?)';
+      params.push(`%${kw}%`, `%${kw}%`);
+    }
+
+    const rows = db.prepare(`SELECT * FROM agent_logs WHERE ${where} ORDER BY ts DESC LIMIT 200`).all(...params) as {
+      id: number; ts: number; ip_mask: string; question: string; answer: string; sources: string;
+      tokens_in: number; tokens_out: number; ms: number; ok: number; error: string;
+    }[];
+    const stat = db.prepare(`
+      SELECT COUNT(*) AS n,
+             COALESCE(SUM(tokens_in + tokens_out), 0) AS tokens,
+             COALESCE(AVG(ms), 0) AS ms
+      FROM agent_logs WHERE ${where}
+    `).get(...params) as { n: number; tokens: number; ms: number };
+
+    return reply.view('agent.ejs', {
+      session: req.session,
+      csrf: req.session!.csrf,
+      rows,
+      day,
+      ok,
+      kw,
+      stat: { n: stat.n, tokens: stat.tokens, ms: Math.round(stat.ms) }
+    });
+  });
+
   app.get('/admin/messages', async (req, reply) => {
     const status = String((req.query as { status?: string }).status ?? 'pending');
     const allowed = ['pending', 'approved', 'rejected', 'all'];

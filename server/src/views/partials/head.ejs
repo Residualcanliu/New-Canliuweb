@@ -43,6 +43,7 @@
   .muted{color:var(--muted);font-size:12px}
   .err{color:#a1403a;font-size:13px}
   @media(max-width:640px){header{flex-wrap:wrap}main{padding:18px 12px}th:nth-child(3),td:nth-child(3){display:none}}
+  table.log th:nth-child(3),table.log td:nth-child(3){display:table-cell}
 </style>
 </head>
 <body>
@@ -53,7 +54,7 @@
     <a href="/admin">概览</a>
     <a href="/admin/messages">留言</a>
     <a href="/admin/notes">笔记</a>
-    <a href="/admin/password">改密</a>
+    <a href="/admin/agent">问答</a>
     <a href="/admin/password">改密</a>
     <form method="post" action="/admin/logout"><button type="submit">退出</button></form>
   </nav>

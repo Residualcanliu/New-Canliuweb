@@ -1,0 +1,61 @@
+<%- include('partials/head', { title: '问答日志', session }) %>
+<h1>问答日志</h1>
+
+<form class="filters" method="get" action="/admin/agent">
+  <input type="date" name="day" value="<%= day %>" style="width:150px">
+  <select name="ok" style="width:110px">
+    <option value="all" <%= ok === 'all' ? 'selected' : '' %>>全部</option>
+    <option value="ok" <%= ok === 'ok' ? 'selected' : '' %>>成功</option>
+    <option value="fail" <%= ok === 'fail' ? 'selected' : '' %>>失败</option>
+  </select>
+  <input name="kw" value="<%= kw %>" placeholder="搜问题或回答" style="width:200px">
+  <button class="btn" type="submit">筛选</button>
+</form>
+
+<p class="muted">
+  当天 <%= stat.n %> 次请求，累计 <%= stat.tokens %> tokens，平均耗时 <%= stat.ms %> ms。
+  日志保留 45 天，IP 只存掩码与哈希。
+</p>
+
+<table class="log">
+  <thead>
+    <tr>
+      <th style="width:88px">时间</th>
+      <th style="width:110px">IP</th>
+      <th>问题 / 回答</th>
+      <th style="width:88px">tokens</th>
+      <th style="width:70px">耗时</th>
+      <th style="width:64px">状态</th>
+    </tr>
+  </thead>
+  <tbody>
+  <% if (!rows.length) { %>
+    <tr><td colspan="6" class="muted">这一天没有记录。</td></tr>
+  <% } %>
+  <% rows.forEach(r => { %>
+    <tr>
+      <td class="muted"><%= new Date(r.ts).toLocaleTimeString('zh-CN', { hour12: false }) %></td>
+      <td class="muted"><%= r.ip_mask %></td>
+      <td>
+        <details>
+          <summary><%= r.question.length > 48 ? r.question.slice(0, 48) + '…' : r.question %></summary>
+          <div style="margin:8px 0 4px" class="muted">问题</div>
+          <div style="white-space:pre-wrap"><%= r.question %></div>
+          <div style="margin:10px 0 4px" class="muted">回答</div>
+          <div style="white-space:pre-wrap"><%= r.answer || '（空）' %></div>
+          <% if (r.sources) { %>
+            <div style="margin-top:8px" class="muted">引用：<%= r.sources %></div>
+          <% } %>
+          <% if (r.error) { %>
+            <div style="margin-top:6px" class="err"><%= r.error %></div>
+          <% } %>
+        </details>
+      </td>
+      <td class="muted"><%= r.tokens_in %> / <%= r.tokens_out %></td>
+      <td class="muted"><%= r.ms %> ms</td>
+      <td><span class="<%= r.ok ? 'ok' : 'no' %>" style="border:1px solid;padding:1px 6px;font-size:11px"><%= r.ok ? '成功' : '失败' %></span></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<%- include('partials/foot') %>
