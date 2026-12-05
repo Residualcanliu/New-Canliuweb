@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { DB } from '../db.ts';
 import type { Cfg } from '../config.ts';
-import { retrieve } from '../agent/retrieve.ts';
+import { retrieve, type Hit } from '../agent/retrieve.ts';
 import { buildPrompt, streamDeepSeek } from '../agent/llm.ts';
 import { addTokens, ensureUsageTable, hashIp, takeQuota } from '../agent/guard.ts';
 import { agentStore } from '../agent/store.ts';
@@ -51,7 +51,7 @@ export function agentRoutes(app: FastifyInstance, db: DB, cfg: Cfg): void {
 
     const identity = IDENTITY.test(question) && question.length <= 20;
 
-    let hits = [];
+    let hits: Hit[] = [];
     if (!identity) {
       try {
         hits = await retrieve(question, cfg, 5);

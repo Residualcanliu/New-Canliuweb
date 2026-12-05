@@ -14,7 +14,15 @@ export const cfg = {
     .filter(Boolean),
   secureCookie: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === '1' : process.env.NODE_ENV === 'production',
   sessionTtlMs: Number(process.env.SESSION_TTL_HOURS ?? 12) * 3600_000,
-  trustProxy: bool(process.env.TRUST_PROXY, true),
+  /* 代理信任：生产只信任本机 Caddy（配合 Caddy 覆盖 XFF），开发不信任任何代理。
+     否则客户端自带 X-Forwarded-For 就能伪造 IP，绕过限流与每日额度。 */
+  trustProxy: (() => {
+    const v = process.env.TRUST_PROXY;
+    if (v === undefined) return process.env.NODE_ENV === 'production' ? '127.0.0.1' : false;
+    if (v === '1' || v === 'true') return true;
+    if (v === '0' || v === 'false') return false;
+    return v;
+  })(),
   hashSalt: process.env.HASH_SALT ?? 'dev-salt-change-me',
   isProd: process.env.NODE_ENV === 'production',
 
