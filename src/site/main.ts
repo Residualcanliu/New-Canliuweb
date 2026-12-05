@@ -4,7 +4,7 @@ import './site.css';
 import { assetUrl, resolveMarkupAssets } from '../assets.ts';
 import { icon, ring } from '../ui.ts';
 import { birdPlate, flock, rng, type BirdSpec } from '../graphics.ts';
-import { Reticle, NodeField, scramble, burst, ripple, morphGlyph, countTo, type Burst } from '../fx.ts';
+import { Reticle, NodeField, scramble, burst, morphGlyph, countTo, type Burst } from '../fx.ts';
 import { homePlate } from '../plates.ts';
 import { RouteMap } from '../route.ts';
 import { readStored, saveStored } from '../storage.ts';
@@ -82,7 +82,7 @@ app.innerHTML=resolveMarkupAssets(`
   <div class="home-plate plate-host">${homePlate(undefined,String(new Date().getDate()),`GCH DESIGN · MADE IN 2026 · CANLIU · RESIDUAL V MAP1E · DESIGN / FRONT-END · `)}<i class="plate-scanline"></i></div>
   <div class="home-stack front" aria-hidden="true"><img class="hs blade" src="/assets/game/blade-a.webp" alt=""><img class="hs star s1" src="/assets/game/star-blue.webp" alt=""><img class="hs star s2" src="/assets/game/star-blue.webp" alt=""><img class="hs star s3" src="/assets/game/star-blue.webp" alt=""></div>
   <span class="home-stamp" aria-hidden="true">${P.name.lines[0][0]}</span>
-  <div class="home-copy"><span class="eyebrow" data-scramble>${P.roleEn}</span><div class="home-wordmark" aria-label="Welcome 欢迎来到我的频道"><span>Welcome</span><span class="cn">欢迎来到</span><span class="cn">我的频道</span></div><div class="title-cn"><span class="hairline"></span><h1>${P.name.cn}</h1><span class="tiny-symbol">✦</span></div><p class="home-quote">${P.tagline}</p><div class="home-actions"><button class="primary" data-action="works" data-scan><span>看作品集</span><small>${works.length} PROJECTS · ${P.since}—</small>${icon('arrow')}</button><button class="text-button" data-action="contact" data-scan>联系 <span>↗</span></button></div></div>
+  <div class="home-copy"><span class="eyebrow" data-scramble>${P.roleEn}</span><div class="home-wordmark" aria-label="Welcome 欢迎来到我的频道"><span>Welcome</span><span class="cn">欢迎来到</span><span class="cn">我的频道</span></div><div class="title-cn"><span class="hairline"></span><h1>${P.name.cn}</h1><span class="tiny-symbol">✦</span></div><p class="home-quote">${P.tagline}</p><div class="home-actions"><button class="primary" data-action="works" data-scan><span>看作品集</span><small>${works.length} PROJECTS · ${P.since}—</small>${icon('arrow')}</button><button class="text-button" data-action="about" data-scan>联系 <span>↗</span></button></div></div>
   <nav class="home-dial" aria-label="快速入口">${[['works','作品集','WORKS','route'],['about','个人介绍','ABOUT','info'],['skills','留言','GUESTBOOK','bird']].map(([a,cn,en,ic],i)=>`<button data-action="${a}" data-scan style="--i:${i}"><span class="dial-icon">${icon(ic)}<i></i></span><b>${cn}<small>${en}</small></b></button>`).join('')}</nav>
   <div class="home-side">MOTION. &nbsp; INTERFACE. &nbsp; CODE.</div>
  </section>
@@ -129,7 +129,7 @@ app.innerHTML=resolveMarkupAssets(`
  </section>
 
  <footer class="bottom-bar"><div class="foot-left"><span class="edition">69 20 6c 6f 76 65 20 79 6f 75</span><a class="icp" href="https://beian.miit.gov.cn" target="_blank" rel="noopener noreferrer">粤ICP备2026181210号-1</a></div><nav aria-label="主导航">${PAGES.map(([m,cn,en],i)=>`<button data-action="${m}" data-nav="${m}" data-cursor="${en}"><small>0${i}</small><span data-scramble>${cn}</span></button>`).join('')}</nav></footer>
- <div id="transition-fx" aria-hidden="true"></div><div id="bloom" aria-hidden="true"></div><div id="ripples" aria-hidden="true"></div><div id="toast" role="status" aria-live="polite"></div>
+ <div id="transition-fx" aria-hidden="true"></div><div id="bloom" aria-hidden="true"></div><div id="toast" role="status" aria-live="polite"></div>
 </main>`);
 
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.querySelector<T>(s)!;
@@ -369,7 +369,7 @@ const actions:Record<string,(el:HTMLElement)=>void>={
 document.addEventListener('click',e=>{
  const t=e.target as HTMLElement;const b=t.closest<HTMLElement>('button,[data-action]');
  const bird=t.closest<SVGElement>('[data-bird]');if(bird&&!released.has(+bird.dataset.bird!)){const n=+bird.dataset.bird!;released.add(n);bird.classList.remove('returning');bird.classList.add('flown');countTo($('#skill-count'),released.size);showSkill(n);return;}
- if(!b){if(motion&&!t.closest('.route-view,.atlas-stage,.covenant,a,.compose'))ripple($('#ripples'),e.clientX,e.clientY);return;}
+ if(!b)return;
  const a=b.dataset.action;if(a&&actions[a]){actions[a](b);return;}
  if(b.dataset.route!==undefined)route.select(+b.dataset.route);
  if(b.dataset.skill!==undefined){const i=+b.dataset.skill;showSkill(i+1);const g=document.querySelector(`.p0 [data-bird="${i+1}"]`);g?.classList.add('hot');setTimeout(()=>g?.classList.remove('hot'),900);}

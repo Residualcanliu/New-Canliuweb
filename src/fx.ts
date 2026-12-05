@@ -110,11 +110,6 @@ export class NodeField{
 }
 
 // Click marks: a ring, a crosshair, the coordinate and a stamped letter that fade like PV annotations.
-export function ripple(layer:HTMLElement,x:number,y:number){
- const ch='CANLIUGCH'[Math.floor(Math.random()*9)];const el=document.createElement('div');el.className='ripple';el.style.left=`${x}px`;el.style.top=`${y}px`;
- el.innerHTML=`<i></i><i></i><b>${ch}</b><span>${String(Math.round(x)).padStart(4,'0')} · ${String(Math.round(y)).padStart(4,'0')}</span>`;layer.append(el);setTimeout(()=>el.remove(),1500);
-}
-
 // Floating letters occasionally smear, flip and turn into another letter.
 export function morphGlyph(container:HTMLElement){
  const list=[...container.querySelectorAll<HTMLElement>('.glyph:not(.key)')];if(!list.length)return;const g=list[Math.floor(Math.random()*list.length)];

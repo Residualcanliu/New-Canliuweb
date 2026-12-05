@@ -395,16 +395,6 @@
 .glyph.morphing{animation:glyph-morph .7s cubic-bezier(.6,0,.3,1)}
 @keyframes glyph-morph{0%{translate:0 0}35%{translate:22px 0;filter:blur(7px);opacity:.25;letter-spacing:.4em}65%{translate:-8px 0;filter:blur(3px);opacity:.6}100%{translate:0 0}}
 
-/* Click marks. */
-#ripples{position:fixed;inset:0;z-index:380;pointer-events:none}
-.ripple{position:absolute;width:0;height:0}
-.ripple i:first-child{position:absolute;left:-34px;top:-34px;width:68px;height:68px;border:1px solid var(--cobalt);border-radius:50%;animation:rip 1.3s cubic-bezier(.2,.8,.3,1) forwards}
-.ripple i:nth-child(2){position:absolute;left:-12px;top:-12px;width:24px;height:24px;background:linear-gradient(var(--ink),var(--ink)) 50% 0/1px 100% no-repeat,linear-gradient(var(--ink),var(--ink)) 0 50%/100% 1px no-repeat;animation:fade-out 1.2s forwards}
-.ripple b{position:absolute;left:18px;top:-58px;font:400 54px/1 var(--serif);color:var(--ink);animation:rip-letter 1.4s cubic-bezier(.19,1,.22,1) forwards}
-.ripple span{position:absolute;left:18px;top:6px;font:8px var(--mono);letter-spacing:1px;color:var(--ink);white-space:nowrap;animation:fade-out 1.4s forwards}
-@keyframes rip{from{scale:.2;opacity:1}to{scale:2.2;opacity:0}}
-@keyframes rip-letter{0%{opacity:0;filter:blur(8px);scale:1.8}25%{opacity:.85;filter:blur(.6px);scale:1}100%{opacity:0;filter:blur(4px);translate:20px 0}}
-@keyframes fade-out{0%,40%{opacity:1}100%{opacity:0}}
 
 /* Duotone band sweeping across artwork. */
 
