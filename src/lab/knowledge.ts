@@ -4,13 +4,14 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 export type Note = { id: string; tag: string; q: string; a: string };
-export type Chapter = { id: string; label: string; en: string; notes: Note[] };
+export type Chapter = { id: string; label: string; en: string; desc?: string; notes: Note[] };
 
 export const CHAPTERS: Chapter[] = [
   {
     id: 'fullstack',
     label: '全栈',
     en: 'FULL-STACK',
+    desc: '后端基本功：数据库索引与事务隔离、缓存穿透/击穿/雪崩、消息不丢、接口幂等、HTTP 缓存、Redis 分布式锁与分布式事务。',
     notes: [
       {
         id: 'fs-1',
@@ -72,6 +73,7 @@ export const CHAPTERS: Chapter[] = [
     id: 'agent',
     label: 'AI Agent',
     en: 'AGENT',
+    desc: '智能体工程：Function Calling 链路、RAG 召回优化、ReAct 与 Plan-and-Execute、长上下文管理、Agent 评测、MCP、多 Agent 分工、提示注入防护与成本控制。',
     notes: [
       {
         id: 'ag-1',
@@ -133,6 +135,7 @@ export const CHAPTERS: Chapter[] = [
     id: 'cs',
     label: '计算机基础',
     en: 'CS CORE',
+    desc: '面试常考的系统底子：进程/线程/协程、TCP 三次握手、从 URL 到渲染、死锁、虚拟内存、HTTPS 加密组合、进程间通信，以及前端内存泄漏的排查。',
     notes: [
       {
         id: 'cs-1',
@@ -188,6 +191,7 @@ export const CHAPTERS: Chapter[] = [
     id: 'react',
     label: 'React / 前端',
     en: 'REACT',
+    desc: 'React 实战与原理：useEffect 依赖、列表 key、受控与非受控、Fiber、useMemo/useCallback、状态管理选型、CSR/SSR/SSG/ISR、React 18 并发特性。',
     notes: [
       {
         id: 're-1',
@@ -243,6 +247,7 @@ export const CHAPTERS: Chapter[] = [
     id: 'algo',
     label: '算法',
     en: 'ALGORITHM',
+    desc: '复杂度判断、哈希冲突处理、动态规划步骤、快排最坏情况与二叉树遍历写法。',
     notes: [
       {
         id: 'al-1',
@@ -280,6 +285,7 @@ export const CHAPTERS: Chapter[] = [
     id: 'eng',
     label: '工程实践',
     en: 'ENGINEERING',
+    desc: '日常工程习惯：Git 分支策略、单元测试写什么、前端性能指标、CI/CD 流水线包含哪些环节、线上问题靠什么定位。',
     notes: [
       {
         id: 'en-1',
