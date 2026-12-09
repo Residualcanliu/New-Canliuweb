@@ -50,10 +50,11 @@ export const works: RouteNode[] = [
  work('comp-01', 'COMP-01', 'operation', 340, 78, '倒置 LLM 图谱查询', 'INVERTED LLM · GRAPHRAG', '2026 · 企业项目', '面向工业作业知识场景化建模与即时调度的<strong>「倒置 LLM」</strong>架构：大模型只把自然语言翻译成 Cypher，取数与计算交给 <strong>Neo4j</strong>，从推理者降级为翻译器，显著提升查询准确率与灵活性。', 'stage-graphrag', ['企业项目', 'RAG', 'Cypher', 'Neo4j'], 'COMPANY', 'https://github.com/Residualcanliu/inverted-llm-graphrag'),
  work('wk-04', 'WK-04', 'operation', 364, 60, 'ComfyPortal', 'COMFY AI PLATFORM', '2026 · 全栈 / AI', '基于 ComfyUI + Next.js + FastAPI + PostgreSQL + Redis 构建的自用 AI 图像生成平台：<strong>云端控制面与本地计算面分离</strong>，用 Tailscale 组网把本地 GPU 与云端 VPS 连成一张私有网络。', 'stage-comfy', ['ComfyUI', 'Next.js', 'FastAPI', 'Tailscale'], 'PROJECT', 'https://comfyportal.cc.cd', 'https://github.com/Residualcanliu/comfy-portal'),
  work('wk-05', 'WK-05', 'operation', 414, 60, '新个人网站', 'THE PRINT RUN', '2026 · 设计 / 开发', '参考明日方舟风格的印刷语言：以<strong>套准</strong>开场，纸张、钴蓝印版、网点与版心线全部矢量实时绘制。', 'stage-myweb', ['Three.js', 'Canvas', '动效'], 'PROJECT', 'personal.html'),
+ work('wk-06', 'WK-06', 'operation', 442, 60, '事件级 AI 热点监控雷达', 'AI INDUSTRY INTELLIGENCE RADAR', '2026 · 数据管线 / 事件聚合', '面向 AI 工程师的事件级资讯雷达：每天增量抓取 <strong>11 个情报源</strong>，用<strong>向量召回 + 模型三档判定</strong>把同一事件的多家报道聚成事件卡，逐条比对数字与限定条件，标出各家说法的不一致；FastAPI 提供只读接口，另开 <strong>MCP</strong> 与简报 Skill 供 AI 客户端直接调用。', 'stage-radar', ['Python', 'FastAPI', 'RAG', 'MCP', '资讯聚合'], 'PROJECT', 'https://radar.gchcanliuweb.xyz/', 'https://github.com/Residualcanliu/AI-Industry-Intelligence-Radar'),
  work('next', 'NEXT', 'special', 470, 60, '下一个项目：\n双路径CNN与轻量ViT融合的轻量化手势识别模型', 'CVIT · LIGHTWEIGHT GESTURE MODEL', '2026 · 轻量化模型', 'CVIT（CNN-Vision Transformer）是一个面向嵌入式设备的轻量化手势识别模型：针对算力受限、存储紧张等硬件约束，以及户外光照不均、遮挡等干扰，提出<strong>双路径深度可分离 CNN + 轻量化视觉 Transformer</strong> 的融合架构。当前实测在 <strong>0.17M 参数</strong>、<strong>0.044 GFLOPs</strong>、<strong>0.65 MB</strong> 的极致轻量条件下，4 类手势准确率 <strong>92.07%</strong>（5 折）、10 类 <strong>88.22%</strong>（5 折）。目前在推进侧端部署测试。', 'stage-cvit', ['Python', 'PyTorch', '轻量化模型', 'CNN + ViT', '端侧部署'], '毕业设计')
 ];
 export const WORKS_WIDTH = 540;
-export const workLinks: [string, string][] = [['wk-02', 'web-01'], ['web-01', 'match-03'], ['match-03', 'wk-04'], ['wk-04', 'nt-01'], ['nt-01', 'wk-05']];
+export const workLinks: [string, string][] = [['wk-02', 'web-01'], ['web-01', 'match-03'], ['match-03', 'wk-04'], ['wk-04', 'nt-01'], ['nt-01', 'wk-05'], ['wk-05', 'wk-06']];
 
 // 留言墙的数据不再写在这里：全部由后端 /api/messages 提供（后台审核通过才出现）。
 
